@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مُعين مساعد المياه</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="نموذج أولي لشات بوت خدمات المياه اسمه مُعين. يعرض فاتورة تجريبية ويسجل بلاغ تسرب أو انقطاع ويتابع البلاغات. Arabic water services chatbot demo.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap');
+/* عمود محادثة واحد: ترويسة، رسائل، أزرار، إدخال */
+:root{--bg:#eef5f6;--panel:#fff;--fg:#10282e;--muted:#53717a;--line:#cfe0e3;--accent:#0b6e7f;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1a1e;--panel:#13262b;--fg:#e4f1f3;--muted:#94b0b7;--line:#264249;--accent:#55c2d1;--on:#06262c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1a1e;--panel:#13262b;--fg:#e4f1f3;--muted:#94b0b7;--line:#264249;--accent:#55c2d1;--on:#06262c;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.7 'IBM Plex Sans Arabic',Tahoma,sans-serif}
+main{height:100%;max-width:640px;margin:auto;display:flex;flex-direction:column;gap:10px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font-size:1.35rem;color:var(--accent)}
+.brand{display:flex;align-items:center;gap:10px}
+header p{margin:0;color:var(--muted);font-size:.82rem}
+#log{flex:1;min-height:160px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:8px 13px;border-radius:14px;white-space:pre-line;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:var(--bg)}
+.me{align-self:flex-end;background:var(--accent);color:var(--on)}
+#menu{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:4px 13px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:7px 15px}
+#send{background:var(--accent);color:var(--on);border-color:var(--accent)}
+</style>
+<main id="main">
+<header><div class="brand"><svg width="42" height="42" viewBox="0 0 48 48" role="img" aria-label="Moeen"><path d="M24 3C24 3 8 21 8 31a16 16 0 0 0 32 0C40 21 24 3 24 3Z" fill="#0b8a9e"/><path d="M16 31q4-4 8 0t8 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><div><h1 id="title"></h1><p id="note"></p></div></div><button type="button" id="lang"></button></header>
+<div id="log" aria-live="polite"></div>
+<div id="menu"></div>
+<form id="form"><input id="box" autocomplete="off"><button id="send"></button></form>
+<button type="button" id="clear"></button>
+</main>
+<script>
+const T={
+ar:{dir:"rtl",title:"مُعين",note:"مساعدك الذكي لخدمات المياه · بيانات تجريبية",hello:"مرحبًا! كيف أقدر أساعدك اليوم؟",toggle:"English",hint:"اكتب سؤالك هنا...",send:"إرسال",clear:"مسح المحادثة",
+menu:["عرض آخر فاتورة","استرداد مبلغ","متابعة الشكاوى","خدمة العملاء"],
+rules:[[["فاتورة","فاتورتي","الفواتير"],"آخر فاتورة لك:\n\nرقم الفاتورة: INV1001\nالمبلغ: 250 ريال\nالحالة: غير مسددة\n\nالمصدر: [P01.1] سياسة الفواتير"],
+[["استرداد","فلوسي","ألغيت","الغاء","إلغاء"],"يُعاد المبلغ عادةً خلال 5 إلى 14 يوم عمل بعد اعتماد الإلغاء، حسب طريقة الدفع ونوع الطلب.\n\nيمكن إضافة المبلغ كرصيد دائن أو تحويله إلى حسابك البنكي بعد تقديم طلب استرداد.\n\nالمصدر: [P02.1] سياسة استرداد المبالغ"],
+[["شكوى","شكاوي","شكاواي","الشكاوى","شكاوى"],"الشكاوى المسجلة على حسابك:\n\nشكوى رقم 123: قيد المعالجة\nشكوى رقم 124: مغلقة\n\nالمصدر: [P03.1] سياسة الشكاوى"],
+[["موظف","خدمة العملاء","التحدث"],"الرجاء الانتظار، جاري تحويلك إلى خدمة العملاء...\n\nأهلًا، معك ريم من خدمة العملاء (محاكاة)، كيف أقدر أخدمك؟\n\nالمصدر: [P04.1] سياسة خدمة العملاء"]],
+other:"عذرًا، يتعذر عليّ الإجابة عن هذا السؤال.\n\nأهلًا بك في مُعين!\n\nيمكنني مساعدتك في:\n1. عرض آخر فاتورة\n2. استرداد مبلغ\n3. متابعة الشكاوى\n4. التحدث إلى خدمة العملاء"},
+en:{dir:"ltr",title:"Moeen",note:"Smart Water Services Assistant · demo data",hello:"Hello! How can I assist you today?",toggle:"العربية",hint:"Type your message here...",send:"Send",clear:"Clear Chat",
+menu:["View Latest Invoice","Request a Refund","Track My Complaints","Customer Service"],
+rules:[[["bill","invoice","payment amount","latest bill"],"Your Latest Invoice\n\nInvoice Number: INV1001\nAmount: 250 SAR\nPayment Status: Unpaid\n\nSource: [P01.1] Billing Policy"],
+[["refund","money back","cancel","cancellation"],"Refunds are usually processed within 5 to 14 business days after cancellation approval, depending on the payment method and order type.\n\nThe amount may be added as credit for future bills or transferred to your bank account (IBAN) after submitting a refund request.\n\nSource: [P02.1] Refund Policy"],
+[["complaint","complaints","my complaints"],"Complaints Registered on Your Account:\n\nComplaint #123: In Progress\nComplaint #124: Closed\n\nSource: [P03.1] Complaints Policy"],
+[["agent","customer service","representative","human support","speak to someone"],"Please wait, connecting you to customer service..."]],
+other:"Sorry, I am unable to answer this question.\n\nWelcome to Moeen!\n\nHow can I help you today?\n1. View Latest Invoice\n2. Request a Refund\n3. Track My Complaints\n4. Talk to Customer Service"}};
+const $=id=>document.getElementById(id);
+let lang="ar",run=0;
+function reply(m){const t=m.trim().toLowerCase(),r=T[lang].rules.find(([w])=>w.some(x=>t.includes(x)));return r?r[1]:T[lang].other}
+function add(text,who){const d=document.createElement("div");d.className="m "+who;d.textContent=text;$("log").append(d);$("log").scrollTop=$("log").scrollHeight}
+function send(q){q=q.trim();if(!q)return;add(q,"me");const a=reply(q);add(a,"bot");
+if(a.includes("connecting you")){const id=run;setTimeout(()=>{if(id===run)add("Hello! This is Reem from Customer Service (simulation). How can I help you?\n\nSource: [P04.1] Customer Service Policy","bot")},2000)}}
+function start(){run++;const t=T[lang];$("main").dir=t.dir;$("main").lang=lang;
+for(const [id,k] of [["title","title"],["note","note"],["lang","toggle"],["send","send"],["clear","clear"]])$(id).textContent=t[k];
+$("box").placeholder=t.hint;$("box").setAttribute("aria-label",t.hint);$("box").value="";$("log").textContent="";$("menu").textContent="";
+t.menu.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>send(n);$("menu").append(b)});add(t.hello,"bot")}
+$("form").onsubmit=e=>{e.preventDefault();send($("box").value);$("box").value=""};
+$("clear").onclick=start;
+$("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";start()};
+start();
+</script>
+
+</body></html>
