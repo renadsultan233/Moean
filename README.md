@@ -1,4 +1,5 @@
 # Moean - Smart Customer Service Chatbot
+<img width="44" height="62" alt="image" src="https://github.com/user-attachments/assets/7e4337e2-e492-4b18-9fd9-f40696b75037" />
 
 ### Developed by Renad Sultan
 
