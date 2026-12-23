@@ -46,7 +46,10 @@ https://renadsultan233.github.io/Moean/
 - Reject questions outside the supported policies.
 - Display policy references in chatbot responses.
 - Provide a simple and user-friendly interface.
-- Support Arabic customer inquiries.
+- Support Arabic and English inquiries (Python application).
+- Switch between Arabic and English with a language button, with right-to-left layout for Arabic.
+- Show the logo on the right in Arabic and on the left in English.
+- Provide quick-action buttons for the main services.
 
 ---
 
@@ -108,11 +111,11 @@ https://renadsultan233.github.io/Moean/
 
 3. Open the notebook:
 
-   `Moean.ipynb`
+   `Moean_bilingual.ipynb`
 
-4. Run the notebook cells using Jupyter Notebook or Google Colab.
+4. Run the notebook cell using Jupyter Notebook or Google Colab.
 
-5. Open the Gradio interface.
+5. Open the Gradio interface. Use the **English / العربية** button to change the language. Switching the language clears the chat.
 
 ---
 
@@ -137,7 +140,14 @@ What is the capital of France?
 **Moean:**
 Sorry, I am unable to answer this question.
 
-My services are limited to invoice inquiries, refund policies, complaint tracking, and customer service assistance.
+Welcome to Moeen!
+
+How can I help you today?
+
+1. View Latest Invoice
+2. Request a Refund
+3. Track My Complaints
+4. Talk to Customer Service
 
 ---
 
